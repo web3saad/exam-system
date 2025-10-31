@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP Backend Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 10px 0; background: #007cba; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #005a87; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>NSB Exam Portal - PHP Backend Test</h1>
+    
+    <div class="test-section">
+        <h3>1. Test API Root</h3>
+        <button onclick="testRoot()">Test Root API</button>
+        <pre id="rootResult"></pre>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Generate Exam Link</h3>
+        <button onclick="generateLink()">Generate Test Link</button>
+        <pre id="linkResult"></pre>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Validate Token</h3>
+        <button onclick="validateToken()">Validate Token</button>
+        <pre id="validateResult"></pre>
+    </div>
+    
+    <div class="test-section">
+        <h3>4. Submit Exam</h3>
+        <button onclick="submitExam()">Submit Test Exam</button>
+        <pre id="submitResult"></pre>
+    </div>
+
+    <script>
+        let testToken = '';
+        
+        async function testRoot() {
+            try {
+                const response = await fetch('http://localhost/backend-php/index.php');
+                const data = await response.json();
+                document.getElementById('rootResult').innerHTML = JSON.stringify(data, null, 2);
+                document.getElementById('rootResult').className = 'success';
+            } catch (error) {
+                document.getElementById('rootResult').innerHTML = 'Error: ' + error.message;
+                document.getElementById('rootResult').className = 'error';
+            }
+        }
+        
+        async function generateLink() {
+            try {
+                const response = await fetch('http://localhost/backend-php/generate-link.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        studentName: 'Test Student',
+                        studentEmail: 'test@example.com',
+                        studentPhone: '1234567890'
+                    })
+                });
+                const data = await response.json();
+                testToken = data.token; // Save token for next test
+                document.getElementById('linkResult').innerHTML = JSON.stringify(data, null, 2);
+                document.getElementById('linkResult').className = 'success';
+            } catch (error) {
+                document.getElementById('linkResult').innerHTML = 'Error: ' + error.message;
+                document.getElementById('linkResult').className = 'error';
+            }
+        }
+        
+        async function validateToken() {
+            if (!testToken) {
+                document.getElementById('validateResult').innerHTML = 'Error: Generate a link first to get a token';
+                document.getElementById('validateResult').className = 'error';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`http://localhost/backend-php/validate-token.php?token=${testToken}`);
+                const data = await response.json();
+                document.getElementById('validateResult').innerHTML = JSON.stringify(data, null, 2);
+                document.getElementById('validateResult').className = 'success';
+            } catch (error) {
+                document.getElementById('validateResult').innerHTML = 'Error: ' + error.message;
+                document.getElementById('validateResult').className = 'error';
+            }
+        }
+        
+        async function submitExam() {
+            if (!testToken) {
+                document.getElementById('submitResult').innerHTML = 'Error: Generate a link first to get a token';
+                document.getElementById('submitResult').className = 'error';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost/backend-php/submit-exam.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        submittedAt: new Date().toISOString(),
+                        timeSpent: 1200,
+                        completionPercentage: 80,
+                        answers: {"1": ["A"], "2": ["B", "C"], "3": ["A"]},
+                        studentName: 'Test Student',
+                        studentEmail: 'test@example.com',
+                        studentPhone: '1234567890',
+                        questionsAttempted: 3,
+                        correctAnswers: 2,
+                        scorePercentage: 67,
+                        token: testToken
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('submitResult').innerHTML = JSON.stringify(data, null, 2);
+                document.getElementById('submitResult').className = response.ok ? 'success' : 'error';
+            } catch (error) {
+                document.getElementById('submitResult').innerHTML = 'Error: ' + error.message;
+                document.getElementById('submitResult').className = 'error';
+            }
+        }
+    </script>
+</body>
+</html>

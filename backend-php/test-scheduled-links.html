@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduled Exam Link - Test Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+        
+        .tab:hover {
+            color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .datetime-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .response {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .response.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .response.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .response h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .response pre {
+            background: rgba(0,0,0,0.05);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .response a {
+            color: inherit;
+            word-break: break-all;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Scheduled Exam Link Generator</h1>
+            <p>Schedule exam links for future generation or create them immediately</p>
+        </div>
+        
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('schedule')">Schedule Link</button>
+                <button class="tab" onclick="switchTab('immediate')">Immediate Link</button>
+                <button class="tab" onclick="switchTab('status')">Check Status</button>
+            </div>
+            
+            <!-- Schedule Tab -->
+            <div id="schedule-tab" class="tab-content active">
+                <div class="info-box">
+                    <strong>📌 Schedule an Exam Link</strong>
+                    Submit a request to generate an exam link at a specific date and time in the future.
+                </div>
+                
+                <form id="schedule-form">
+                    <div class="form-group">
+                        <label>Student Name *</label>
+                        <input type="text" name="studentName" required placeholder="Enter student name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="studentEmail" required placeholder="student@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone *</label>
+                        <input type="tel" name="studentPhone" required placeholder="9876543210">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Lead ID *</label>
+                        <input type="text" name="leadId" required placeholder="LEAD123456">
+                    </div>
+                    
+                    <div class="datetime-group">
+                        <div class="form-group">
+                            <label>Scheduled Date *</label>
+                            <input type="date" name="scheduledDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Scheduled Time *</label>
+                            <input type="time" name="scheduledTime" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit">Schedule Exam Link</button>
+                </form>
+                
+                <div class="loading" id="schedule-loading">
+                    <div class="spinner"></div>
+                    <p>Scheduling exam link...</p>
+                </div>
+                
+                <div class="response" id="schedule-response"></div>
+            </div>
+            
+            <!-- Immediate Tab -->
+            <div id="immediate-tab" class="tab-content">
+                <div class="info-box">
+                    <strong>⚡ Generate Link Immediately</strong>
+                    Create an exam link instantly without scheduling.
+                </div>
+                
+                <form id="immediate-form">
+                    <div class="form-group">
+                        <label>Student Name *</label>
+                        <input type="text" name="studentName" required placeholder="Enter student name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="studentEmail" required placeholder="student@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone *</label>
+                        <input type="tel" name="studentPhone" required placeholder="9876543210">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Lead ID *</label>
+                        <input type="text" name="leadId" required placeholder="LEAD123456">
+                    </div>
+                    
+                    <button type="submit">Generate Link Now</button>
+                </form>
+                
+                <div class="loading" id="immediate-loading">
+                    <div class="spinner"></div>
+                    <p>Generating exam link...</p>
+                </div>
+                
+                <div class="response" id="immediate-response"></div>
+            </div>
+            
+            <!-- Status Tab -->
+            <div id="status-tab" class="tab-content">
+                <div class="info-box">
+                    <strong>🔍 Check Schedule Status</strong>
+                    Query by Schedule ID or Lead ID to check the status of scheduled links.
+                </div>
+                
+                <form id="status-form">
+                    <div class="form-group">
+                        <label>Schedule ID (Optional)</label>
+                        <input type="text" name="scheduleId" placeholder="123">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>OR Lead ID (Optional)</label>
+                        <input type="text" name="leadId" placeholder="LEAD123456">
+                    </div>
+                    
+                    <button type="submit">Check Status</button>
+                </form>
+                
+                <div class="loading" id="status-loading">
+                    <div class="spinner"></div>
+                    <p>Fetching status...</p>
+                </div>
+                
+                <div class="response" id="status-response"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // API Base URL - Update this to your actual backend URL
+        const API_BASE = '/backend-php';
+        
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+        
+        // Schedule Form
+        document.getElementById('schedule-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            const loading = document.getElementById('schedule-loading');
+            const response = document.getElementById('schedule-response');
+            
+            loading.classList.add('active');
+            response.style.display = 'none';
+            
+            try {
+                const res = await fetch(`${API_BASE}/schedule-exam-link.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await res.json();
+                
+                loading.classList.remove('active');
+                response.style.display = 'block';
+                
+                if (res.ok) {
+                    response.className = 'response success';
+                    response.innerHTML = `
+                        <h3>✅ Scheduled Successfully!</h3>
+                        <p><strong>Schedule ID:</strong> ${result.scheduleId}</p>
+                        <p><strong>Student:</strong> ${result.studentDetails.name}</p>
+                        <p><strong>Email:</strong> ${result.studentDetails.email}</p>
+                        <p><strong>Lead ID:</strong> ${result.studentDetails.leadId}</p>
+                        <p><strong>Scheduled For:</strong> ${result.scheduledFor}</p>
+                        <p><strong>Status:</strong> ${result.status}</p>
+                        <p style="margin-top: 10px; font-style: italic;">${result.note}</p>
+                    `;
+                } else {
+                    response.className = 'response error';
+                    response.innerHTML = `
+                        <h3>❌ Error</h3>
+                        <p>${result.error || 'Failed to schedule exam link'}</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                loading.classList.remove('active');
+                response.style.display = 'block';
+                response.className = 'response error';
+                response.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+        
+        // Immediate Form
+        document.getElementById('immediate-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            const loading = document.getElementById('immediate-loading');
+            const response = document.getElementById('immediate-response');
+            
+            loading.classList.add('active');
+            response.style.display = 'none';
+            
+            try {
+                const res = await fetch(`${API_BASE}/create-exam-url.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await res.json();
+                
+                loading.classList.remove('active');
+                response.style.display = 'block';
+                
+                if (res.ok) {
+                    response.className = 'response success';
+                    response.innerHTML = `
+                        <h3>✅ Link Generated Successfully!</h3>
+                        <p><strong>Student:</strong> ${result.studentDetails.name}</p>
+                        <p><strong>Email:</strong> ${result.studentDetails.email}</p>
+                        <p><strong>Lead ID:</strong> ${result.studentDetails.leadId}</p>
+                        <p><strong>Exam Link:</strong></p>
+                        <pre><a href="${result.examLink}" target="_blank">${result.examLink}</a></pre>
+                    `;
+                } else {
+                    response.className = 'response error';
+                    response.innerHTML = `
+                        <h3>❌ Error</h3>
+                        <p>${result.error || 'Failed to generate exam link'}</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                loading.classList.remove('active');
+                response.style.display = 'block';
+                response.className = 'response error';
+                response.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+        
+        // Status Form
+        document.getElementById('status-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const scheduleId = formData.get('scheduleId');
+            const leadId = formData.get('leadId');
+            
+            if (!scheduleId && !leadId) {
+                alert('Please provide either Schedule ID or Lead ID');
+                return;
+            }
+            
+            const loading = document.getElementById('status-loading');
+            const response = document.getElementById('status-response');
+            
+            loading.classList.add('active');
+            response.style.display = 'none';
+            
+            try {
+                const params = scheduleId ? `scheduleId=${scheduleId}` : `leadId=${leadId}`;
+                const res = await fetch(`${API_BASE}/get-schedule-status.php?${params}`);
+                const result = await res.json();
+                
+                loading.classList.remove('active');
+                response.style.display = 'block';
+                
+                if (res.ok) {
+                    response.className = 'response success';
+                    
+                    if (result.schedules) {
+                        // Multiple schedules
+                        let html = `
+                            <h3>✅ Found ${result.count} Schedule(s) for Lead ${result.leadId}</h3>
+                        `;
+                        
+                        result.schedules.forEach(schedule => {
+                            html += `
+                                <div style="margin-top: 15px; padding: 15px; background: rgba(0,0,0,0.05); border-radius: 5px;">
+                                    <p><strong>Schedule ID:</strong> ${schedule.scheduleId}</p>
+                                    <p><strong>Student:</strong> ${schedule.studentDetails.name}</p>
+                                    <p><strong>Scheduled For:</strong> ${schedule.scheduledFor}</p>
+                                    <p><strong>Status:</strong> ${schedule.status} - ${schedule.statusMessage}</p>
+                                    ${schedule.examLink ? `<p><strong>Exam Link:</strong><br><a href="${schedule.examLink}" target="_blank" style="word-break: break-all;">${schedule.examLink}</a></p>` : ''}
+                                    ${schedule.generatedAt ? `<p><strong>Generated At:</strong> ${schedule.generatedAt}</p>` : ''}
+                                </div>
+                            `;
+                        });
+                        
+                        response.innerHTML = html;
+                    } else {
+                        // Single schedule
+                        const schedule = result.schedule;
+                        response.innerHTML = `
+                            <h3>✅ Schedule Found</h3>
+                            <p><strong>Schedule ID:</strong> ${schedule.scheduleId}</p>
+                            <p><strong>Student:</strong> ${schedule.studentDetails.name}</p>
+                            <p><strong>Email:</strong> ${schedule.studentDetails.email}</p>
+                            <p><strong>Lead ID:</strong> ${schedule.studentDetails.leadId}</p>
+                            <p><strong>Scheduled For:</strong> ${schedule.scheduledFor}</p>
+                            <p><strong>Status:</strong> ${schedule.status} - ${schedule.statusMessage}</p>
+                            ${schedule.examLink ? `<p><strong>Exam Link:</strong><br><a href="${schedule.examLink}" target="_blank" style="word-break: break-all;">${schedule.examLink}</a></p>` : ''}
+                            ${schedule.generatedAt ? `<p><strong>Generated At:</strong> ${schedule.generatedAt}</p>` : ''}
+                        `;
+                    }
+                } else {
+                    response.className = 'response error';
+                    response.innerHTML = `
+                        <h3>❌ ${result.error || 'Error'}</h3>
+                        <p>${result.message || 'Failed to fetch status'}</p>
+                    `;
+                }
+            } catch (error) {
+                loading.classList.remove('active');
+                response.style.display = 'block';
+                response.className = 'response error';
+                response.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+        
+        // Set minimum date/time to current date/time
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.querySelector('input[name="scheduledDate"]');
+            const timeInput = document.querySelector('input[name="scheduledTime"]');
+            
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            
+            dateInput.min = today;
+            dateInput.value = today;
+            
+            const currentTime = now.toTimeString().slice(0, 5);
+            timeInput.value = currentTime;
+        });
+    </script>
+</body>
+</html>
